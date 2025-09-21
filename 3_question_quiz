@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vector Addition Quiz</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+    .question { margin-bottom: 25px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+    input { margin: 5px 0; padding: 6px; }
+    button { margin-top: 10px; padding: 6px 12px; cursor: pointer; }
+    .feedback { margin-top: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Vector Addition Quiz</h1>
+  <p>Solve each problem by finding the resultant vector’s magnitude and direction (angle). Round answers to 2 decimal places.</p>
+
+  <div id="quiz"></div>
+
+  <script>
+    function randomInRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateProblems() {
+      return [
+        {
+          text: (a, b) => `Vector A = ${a} units along +x axis, Vector B = ${b} units along +y axis.`,
+          generate: () => ({ a: randomInRange(2, 10), b: randomInRange(2, 10) }),
+          solve: ({a, b}) => {
+            const magnitude = Math.sqrt(a*a + b*b);
+            const angle = Math.atan2(b, a) * 180 / Math.PI;
+            return {magnitude, angle};
+          }
+        },
+        {
+          text: (a, b) => `Vector A = ${a} units along -x axis, Vector B = ${b} units along +y axis.`,
+          generate: () => ({ a: randomInRange(2, 10), b: randomInRange(2, 10) }),
+          solve: ({a, b}) => {
+            const magnitude = Math.sqrt(a*a + b*b);
+            const angle = Math.atan2(b, -a) * 180 / Math.PI;
+            return {magnitude, angle};
+          }
+        },
+        {
+          text: (a, b, c, theta) => `Vector A = ${a} units along +x axis, Vector B = ${b} units along +y axis, Vector C = ${c} units at ${theta}°.`,
+          generate: () => ({ a: randomInRange(2, 8), b: randomInRange(2, 8), c: randomInRange(2, 8), theta: randomInRange(10, 80) }),
+          solve: ({a, b, c, theta}) => {
+            const rad = theta * Math.PI / 180;
+            const cx = c * Math.cos(rad);
+            const cy = c * Math.sin(rad);
+            const Rx = a + cx;
+            const Ry = b + cy;
+            const magnitude = Math.sqrt(Rx*Rx + Ry*Ry);
+            const angle = Math.atan2(Ry, Rx) * 180 / Math.PI;
+            return {magnitude, angle};
+          }
+        }
+      ];
+    }
+
+    function createQuiz() {
+      const container = document.getElementById('quiz');
+      const problems = generateProblems();
+
+      problems.forEach((problem, index) => {
+        const values = problem.generate();
+        const solution = problem.solve(values);
+
+        const div = document.createElement('div');
+        div.className = 'question';
+
+        const p = document.createElement('p');
+        p.textContent = `Q${index+1}: ` + problem.text(...Object.values(values));
+        div.appendChild(p);
+
+        const magInput = document.createElement('input');
+        magInput.placeholder = 'Magnitude';
+        div.appendChild(magInput);
+
+        const angInput = document.createElement('input');
+        angInput.placeholder = 'Angle (degrees)';
+        div.appendChild(angInput);
+
+        const btn = document.createElement('button');
+        btn.textContent = 'Check Answer';
+        div.appendChild(btn);
+
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback';
+        div.appendChild(feedback);
+
+        btn.addEventListener('click', () => {
+          const mag = parseFloat(magInput.value);
+          const ang = parseFloat(angInput.value);
+          if (isNaN(mag) || isNaN(ang)) {
+            feedback.textContent = 'Please enter numbers for both magnitude and angle.';
+            feedback.style.color = 'red';
+            return;
+          }
+          const magCorrect = Math.abs(mag - solution.magnitude) < 0.2;
+          const angCorrect = Math.abs(ang - solution.angle) < 2;
+          if (magCorrect && angCorrect) {
+            feedback.textContent = 'Correct!';
+            feedback.style.color = 'green';
+          } else {
+            feedback.textContent = `Incorrect. Correct magnitude ≈ ${solution.magnitude.toFixed(2)}, angle ≈ ${solution.angle.toFixed(2)}°.`;
+            feedback.style.color = 'red';
+          }
+        });
+
+        container.appendChild(div);
+      });
+    }
+
+    createQuiz();
+  </script>
+</body>
+</html>
